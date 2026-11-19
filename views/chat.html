@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Chat | WhatsApp 2{% endblock %}
+{% block content %}
+<section class="chat-layout">
+  <header class="chat-heading"><div><p class="eyebrow">CONVERSA ABERTA</p><h1>Chat da comunidade</h1></div><span class="online-indicator">Ao vivo</span></header>
+  <div class="chat-window" id="chat" role="log" aria-live="polite" aria-label="Mensagens do chat">
+    <p class="chat-welcome">Você entrou na conversa. Diga oi!</p>
+  </div>
+  <form class="message-form" id="message-form">
+    <label class="visually-hidden" for="msg">Sua mensagem</label>
+    <input id="msg" type="text" maxlength="1000" placeholder="Escreva uma mensagem..." autocomplete="off" required>
+    <button class="button button-primary" type="submit">Enviar</button>
+  </form>
+</section>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js" crossorigin="anonymous"></script>
+<script>
+  const nickname = {{ nickname|tojson }};
+  const socket = io();
+  const chat = document.getElementById("chat");
+  const messageInput = document.getElementById("msg");
+
+  socket.on("connect", () => socket.emit("join"));
+  socket.on("join", (data) => {
+    const notice = document.createElement("p");
+    notice.className = "chat-notice";
+    notice.textContent = `${data.nickname} entrou no chat`;
+    chat.append(notice);
+    chat.scrollTop = chat.scrollHeight;
+  });
+  socket.on("showmsg", (data) => {
+    const message = document.createElement("article");
+    message.className = "chat-message";
+    const author = document.createElement("strong");
+    author.textContent = data.nickname;
+    const text = document.createElement("p");
+    text.textContent = data.msg;
+    message.append(author, text);
+    chat.append(message);
+    chat.scrollTop = chat.scrollHeight;
+  });
+  document.getElementById("message-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const msg = messageInput.value.trim();
+    if (!msg) return;
+    socket.emit("msg", { msg, nickname });
+    messageInput.value = "";
+    messageInput.focus();
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Criar conta | WhatsApp 2{% endblock %}
+{% block content %}
+<section class="auth-layout auth-layout-centered">
+  <form class="form-panel" method="post" action="{{ url_for('cadastro') }}">
+    <h2>Criar conta</h2>
+    <label for="nome">Nome ou nickname</label>
+    <input id="nome" name="nome" type="text" maxlength="100" autocomplete="name" required>
+    <label for="email">E-mail</label>
+    <input id="email" name="email" type="email" maxlength="120" autocomplete="email" required>
+    <label for="senha">Senha</label>
+    <input id="senha" name="senha" type="password" autocomplete="new-password" required>
+    <button class="button button-primary" type="submit">Cadastrar</button>
+    <p class="form-note">Já tem uma conta? <a href="{{ url_for('login') }}">Entrar</a></p>
+  </form>
+</section>
+{% endblock %}

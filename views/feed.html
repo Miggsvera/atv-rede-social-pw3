@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Feed | WhatsApp 2{% endblock %}
+{% block content %}
+<section class="feed-layout">
+  <div class="feed-heading">
+    <div>
+      <p class="eyebrow">O QUE ESTÁ ACONTECENDO</p>
+      <h1>Feed da comunidade</h1>
+    </div>
+    <a class="text-link" href="{{ url_for('chat') }}">Ir para o chat <span aria-hidden="true">↗</span></a>
+  </div>
+
+  <form class="publish-panel" method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+    <div class="publish-title"><span class="avatar">{{ session.get('usuario_nome', '?')[:1]|upper }}</span><div><strong>Compartilhe um momento</strong><small>Uma foto para o seu feed</small></div></div>
+    <label class="upload-control" for="file"><span>＋</span> Escolher foto</label>
+    <input class="visually-hidden" id="file" name="file" type="file" accept=".png,.jpg,.jpeg,.gif,image/png,image/jpeg,image/gif" required>
+    <input class="caption-input" name="legenda" type="text" maxlength="255" placeholder="Escreva uma legenda...">
+    <button class="button button-primary" type="submit">Publicar</button>
+    <span class="file-name" id="file-name">PNG, JPG, JPEG ou GIF</span>
+  </form>
+
+  <section class="post-list" aria-label="Publicações">
+    {% for post in posts %}
+      <article class="post">
+        <header class="post-meta">
+          <span class="avatar">{{ post.autor.nome[:1]|upper }}</span>
+          <div><strong>{{ post.autor.nome }}</strong><time datetime="{{ post.data_post.isoformat() }}">{{ post.data_post.strftime('%d/%m/%Y às %H:%M') }}</time></div>
+        </header>
+        <img class="post-image" src="{{ url_for('static', filename='uploads/' ~ post.imagem) }}" alt="Foto publicada por {{ post.autor.nome }}">
+        {% if post.legenda %}<p class="post-caption">{{ post.legenda }}</p>{% endif %}
+      </article>
+    {% else %}
+      <div class="empty-state"><span class="empty-mark">◎</span><h2>Seu feed começa aqui</h2><p>Publique uma foto ou volte mais tarde para ver novidades.</p></div>
+    {% endfor %}
+  </section>
+</section>
+<script>
+  document.getElementById("file").addEventListener("change", (event) => {
+    const file = event.target.files[0];
+    document.getElementById("file-name").textContent = file ? file.name : "PNG, JPG, JPEG ou GIF";
+  });
+</script>
+{% endblock %}
